@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Smart Farm Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    :root{
+      --c0:#0F2A1D;
+      --c1:#375534;
+      --c2:#6B9071;
+      --c3:#AEC3B0;
+      --c4:#E3EED4;
+
+      --radius:22px;
+      --radius2:999px;
+      --shadow: 0 18px 40px rgba(15,42,29,.20);
+      --shadow2: 0 10px 26px rgba(15,42,29,.14);
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--c0);
+      background:
+        radial-gradient(900px 420px at 25% 0%, rgba(55,85,52,.28), transparent 60%),
+        radial-gradient(900px 420px at 85% 10%, rgba(107,144,113,.28), transparent 55%),
+        linear-gradient(180deg, var(--c4), var(--c2));
+      min-height:100vh;
+    }
+
+    .wrap{ max-width:1100px; margin:26px auto; padding:0 18px 28px; }
+
+    .top{
+      display:flex; justify-content:space-between; align-items:flex-end;
+      gap:16px; flex-wrap:wrap; margin-bottom:18px;
+    }
+
+    .titleBlock h1{ margin:0; font-size:34px; font-weight:950; letter-spacing:.2px; }
+    .titleBlock p{ margin:6px 0 0; color:rgba(15,42,29,.75); font-weight:650; font-size:14px; }
+
+    .pills{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+    .pill{
+      display:flex; align-items:center; gap:10px;
+      padding:10px 14px; border-radius:var(--radius2);
+      background: rgba(174,195,176,.55);
+      border:1px solid rgba(55,85,52,.35);
+      box-shadow:var(--shadow2);
+      font-weight:800;
+      backdrop-filter: blur(6px);
+    }
+
+    .dot{
+      width:11px; height:11px; border-radius:999px;
+      background: var(--c1);
+      box-shadow: 0 0 0 4px rgba(107,144,113,.25);
+    }
+
+    .grid{ display:grid; grid-template-columns:repeat(12,1fr); gap:16px; }
+
+    .card{
+      background: rgba(174,195,176,.55);
+      border:1px solid rgba(55,85,52,.28);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px 18px 16px;
+      position:relative;
+      overflow:hidden;
+      backdrop-filter: blur(6px);
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+
+    .card::before{
+      content:""; position:absolute; inset:-2px;
+      background: radial-gradient(700px 160px at 20% 0%, rgba(227,238,212,.55), transparent 60%);
+      pointer-events:none;
+    }
+    .cardInner{ position:relative; z-index:1; }
+
+    .cardHead{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px; margin-bottom:12px;
+    }
+
+    .label{
+      font-size:12px; letter-spacing:.9px; text-transform:uppercase;
+      color:rgba(15,42,29,.75); font-weight:950;
+    }
+
+    .chip{
+      border-radius:var(--radius2);
+      padding:6px 12px;
+      background: rgba(55,85,52,.9);
+      color: var(--c4);
+      font-weight:900;
+      font-size:12px;
+      border:1px solid rgba(15,42,29,.20);
+      white-space:nowrap;
+    }
+
+    .valueRow{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+    .value{ font-size:44px; font-weight:1000; line-height:1; }
+    .unit{ font-size:14px; font-weight:900; color:rgba(15,42,29,.72); }
+
+    .subRow{ margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 12px;
+      border-radius:var(--radius2);
+      background: rgba(227,238,212,.65);
+      border:1px solid rgba(55,85,52,.25);
+      font-weight:900; font-size:13px;
+      color: var(--c0);
+      white-space:nowrap;
+    }
+
+    /* badge states used by your JS */
+    .good { background: rgba(227,238,212,.70); border-color: rgba(55,85,52,.30); }
+    .info { background: rgba(227,238,212,.70); border-color: rgba(55,85,52,.30); }
+    .warn { background: rgba(174,195,176,.85); border-color: rgba(55,85,52,.55); }
+    .bad  { background: rgba(174,195,176,.95); border-color: rgba(15,42,29,.65); }
+    .purple { background: rgba(227,238,212,.70); border-color: rgba(55,85,52,.45); }
+
+    /* card warn glow when your JS toggles state-warn */
+    .state-warn{
+      box-shadow: 0 0 0 2px rgba(55,85,52,.55), var(--shadow);
+      transform: translateY(-1px);
+    }
+
+    .barWrap{ margin-top:14px; }
+    .bar{
+      height:14px;
+      background: rgba(227,238,212,.7);
+      border:1px solid rgba(55,85,52,.22);
+      border-radius:var(--radius2);
+      overflow:hidden;
+    }
+    .fill{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--c1), var(--c2));
+      transition: width .35s ease;
+    }
+    .barLabels{
+      display:flex; justify-content:space-between;
+      margin-top:8px;
+      font-size:12px; font-weight:850;
+      color: rgba(15,42,29,.72);
+    }
+
+    .sparkWrap{
+      margin-top:14px;
+      padding:10px 12px;
+      border-radius:16px;
+      background: rgba(227,238,212,.55);
+      border: 1px solid rgba(55,85,52,.22);
+    }
+    .sparkHead{
+      display:flex; justify-content:space-between; align-items:center;
+      font-size:12px; font-weight:900;
+      color: rgba(15,42,29,.75);
+      margin-bottom:8px;
+    }
+    canvas.spark{ width:100%; height:64px; display:block; }
+
+    .span-3{ grid-column: span 3; }
+    .span-4{ grid-column: span 4; }
+    .span-6{ grid-column: span 6; }
+
+    @media (max-width: 960px){
+      .span-3,.span-4{ grid-column: span 6; }
+      .span-6{ grid-column: span 12; }
+      .value{ font-size:42px; }
+    }
+    @media (max-width: 620px){
+      .span-3,.span-4,.span-6{ grid-column: span 12; }
+      .titleBlock h1{ font-size:28px; }
+    }
+
+    footer{ margin-top:18px; color:rgba(15,42,29,.72); font-size:12px; font-weight:750; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <div class="top">
+      <div class="titleBlock">
+        <h1>Smart Farm Dashboard</h1>
+        <p>Live Arduino Sensor Monitoring</p>
+      </div>
+
+      <div class="pills">
+        <div class="pill">
+          <span class="dot" id="dot"></span>
+          <span id="status">Status: connecting…</span>
+        </div>
+        <div class="pill" id="last">Last update: —</div>
+        <div class="pill" id="health">Waiting for data…</div>
+      </div>
+    </div>
+
+    <div class="grid">
+
+      <!-- Temperature -->
+      <section class="card span-3" id="cardTemp">
+        <div class="cardInner">
+          <div class="cardHead">
+            <div class="label">Temperature</div>
+            <div class="chip">DHT</div>
+          </div>
+
+          <div class="valueRow">
+            <div class="value"><span id="t">—</span></div>
+            <div class="unit">°C</div>
+          </div>
+
+          <div class="subRow">
+            <span class="badge info" id="tempBadge">—</span>
+          </div>
+
+          <div class="sparkWrap">
+            <div class="sparkHead">
+              <span>Last 60 sec</span>
+              <span id="tRange">—</span>
+            </div>
+            <canvas class="spark" id="sparkT" width="360" height="64"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Humidity -->
+      <section class="card span-3" id="cardHum">
+        <div class="cardInner">
+          <div class="cardHead">
+            <div class="label">Humidity</div>
+            <div class="chip">DHT</div>
+          </div>
+
+          <div class="valueRow">
+            <div class="value"><span id="h">—</span></div>
+            <div class="unit">%</div>
+          </div>
+
+          <div class="subRow">
+            <span class="badge info" id="humBadge">—</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Soil -->
+      <section class="card span-6" id="cardSoil">
+        <div class="cardInner">
+          <div class="cardHead">
+            <div class="label">Soil Moisture</div>
+            <div class="chip">A1</div>
+          </div>
+
+          <div class="valueRow">
+            <div class="value"><span id="soilPct">—</span></div>
+            <div class="unit">%</div>
+            <span class="badge">Raw: <span id="soilRaw">—</span></span>
+          </div>
+
+          <div class="subRow">
+            <span class="badge good" id="soilState">—</span>
+          </div>
+
+          <div class="barWrap">
+            <div class="bar">
+              <div class="fill" id="soilFill"></div>
+            </div>
+            <div class="barLabels">
+              <span>Dry</span>
+              <span>Wet</span>
+            </div>
+          </div>
+
+          <div class="sparkWrap">
+            <div class="sparkHead">
+              <span>Trend (last 60 sec)</span>
+              <span id="soilRange">—</span>
+            </div>
+            <canvas class="spark" id="sparkSoil" width="720" height="64"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pump -->
+      <section class="card span-4" id="cardPump">
+        <div class="cardInner">
+          <div class="cardHead">
+            <div class="label">Pump</div>
+            <div class="chip">H-Bridge</div>
+          </div>
+
+          <div class="valueRow">
+            <div class="value" id="pump">—</div>
+          </div>
+
+          <div class="subRow">
+            <span class="badge good" id="pumpBadge">—</span>
+            <span class="badge good" id="pumpDot">—</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Light -->
+      <section class="card span-4" id="cardLight">
+        <div class="cardInner">
+          <div class="cardHead">
+            <div class="label">Light Sensors</div>
+            <div class="chip">A0 / A2</div>
+          </div>
+
+          <div class="valueRow">
+            <div class="value"><span id="ldrL">—</span></div>
+            <div class="unit">L</div>
+            <div class="value"><span id="ldrR">—</span></div>
+            <div class="unit">R</div>
+          </div>
+
+          <div class="subRow">
+            <span class="badge good" id="lightState">—</span>
+            <span class="badge good" id="darkBadge">Dark: <span id="dark">—</span></span>
+            <span class="badge good" id="ledBadge">LED: <span id="led">—</span></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Servo -->
+      <section class="card span-4">
+        <div class="cardInner">
+          <div class="cardHead">
+            <div class="label">Servo</div>
+            <div class="chip">Pin 9</div>
+          </div>
+
+          <div class="valueRow">
+            <div class="value"><span id="servo">—</span></div>
+            <div class="unit">°</div>
+          </div>
+
+          <div class="subRow">
+            <span class="badge info" id="servoDir">—</span>
+            <span class="badge">Deadband: <span id="deadband">—</span></span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <footer>
+      Tip: Close Arduino Serial Monitor while Flask is running.
+    </footer>
+
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
